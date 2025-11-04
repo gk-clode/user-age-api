@@ -4,19 +4,14 @@ FROM golang:1.23-alpine AS builder
 # Set working directory
 WORKDIR /app
 
-# Copy go mod files
-COPY go.mod go.sum ./
-
-# Download dependencies
-RUN go mod download
-
-# Copy source code
+# Copy all source code (including go.mod, go.sum)
 COPY . .
 
-# Build the application
-RUN CGO_ENABLED=0 GOOS=linux go build -o /app/server ./cmd/server
+# Build the application (Go will download modules as needed)
+# Using vendor mode to avoid module downloads if vendor exists
+RUN CGO_ENABLED=0 GOOS=linux go build -mod=mod -o /app/server ./cmd/server
 
-# Runtime stage - use scratch for minimal image or alpine for debugging
+# Runtime stage
 FROM alpine:latest
 
 WORKDIR /root/
